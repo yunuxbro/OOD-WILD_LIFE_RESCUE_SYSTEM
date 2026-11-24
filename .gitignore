@@ -1,0 +1,7 @@
+# compiled output
+out/
+*.class
+
+# IntelliJ personal settings
+.idea/workspace.xml
+.idea/shelf/
