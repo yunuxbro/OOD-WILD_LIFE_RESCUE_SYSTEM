@@ -97,6 +97,22 @@ public class RescueIncident {
         this.lastUpdate = LocalDateTime.now();
     }
 
+
+    public void assignPriority(int score, PriorityLevel level) {
+        if(level== null) {
+            throw new IllegalArgumentException("Priority level must not be null");
+        }
+        if(score < 0 || score > 10) {
+            throw new IllegalArgumentException("Score must be between 0 and 5");
+        }
+        this.priorityScore = score;
+        this.priorityLevel = level;
+        this.lastUpdate = LocalDateTime.now();
+
+        }
+
+
+
     public String getIncidentId() {
         return incidentId;
     }
