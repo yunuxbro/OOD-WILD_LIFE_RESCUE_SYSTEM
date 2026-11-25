@@ -11,5 +11,8 @@ public class Main {
         System.out.println("Bird risk: " + bird.getRiskScore());
         System.out.println("Mammal risk: " + mammal.getRiskScore());
         System.out.println("Reptile risk: " + reptile.getRiskScore());
+
+
+        
     }
 }

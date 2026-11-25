@@ -19,57 +19,7 @@ public class RescueIncident {
     private IncidentStatus status;
     private LocalDateTime lastUpdate;
 
-    public String getIncidentId() {
-        return incidentId;
-    }
 
-    public Animal getAnimal() {
-        return animal;
-    }
-
-    public AnimalCondition getCondition() {
-        return condition;
-    }
-
-    public String getLocation() {
-        return location;
-    }
-
-    public int getLocationRisk() {
-        return locationRisk;
-    }
-
-    public int getNumberOfAnimals() {
-        return numberOfAnimals;
-    }
-
-    public boolean isImmediateDanger() {
-        return immediateDanger;
-    }
-
-    public List<Equipment> getSpecialRequirements() {
-        return specialRequirements;
-    }
-
-    public String getReporterContact() {
-        return reporterContact;
-    }
-
-    public int getPriorityScore() {
-        return priorityScore;
-    }
-
-    public PriorityLevel getPriorityLevel() {
-        return priorityLevel;
-    }
-
-    public IncidentStatus getStatus() {
-        return status;
-    }
-
-    public LocalDateTime getLastUpdate() {
-        return lastUpdate;
-    }
 
     public RescueIncident(String incidentId,
                           Animal animal,
@@ -126,6 +76,77 @@ public class RescueIncident {
 
 
 
+    }
+
+    public void updateStatus(IncidentStatus newStatus) {
+        if(newStatus == null) {
+            throw new IllegalArgumentException("Status must be shared");
+        }
+        boolean allowed = switch(status){
+            case PENDING_ASSIGNMENT -> newStatus == IncidentStatus.ASSIGNED;
+            case ASSIGNED -> newStatus == IncidentStatus.IN_PROGRESS;
+            case IN_PROGRESS -> newStatus == IncidentStatus.COMPLETED;
+            case COMPLETED -> false;
+
+
+        };
+        if(!allowed) {
+            throw new IllegalStateException("Cannot change from " + status + " to " + newStatus);
+        }
+        this.status = newStatus;
+        this.lastUpdate = LocalDateTime.now();
+    }
+
+    public String getIncidentId() {
+        return incidentId;
+    }
+
+    public Animal getAnimal() {
+        return animal;
+    }
+
+    public AnimalCondition getCondition() {
+        return condition;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public int getLocationRisk() {
+        return locationRisk;
+    }
+
+    public int getNumberOfAnimals() {
+        return numberOfAnimals;
+    }
+
+    public boolean isImmediateDanger() {
+        return immediateDanger;
+    }
+
+    public List<Equipment> getSpecialRequirements() {
+        return specialRequirements;
+    }
+
+    public String getReporterContact() {
+        return reporterContact;
+    }
+
+    public int getPriorityScore() {
+        return priorityScore;
+    }
+
+    public PriorityLevel getPriorityLevel() {
+        return priorityLevel;
+    }
+
+    public IncidentStatus getStatus() {
+        return status;
+    }
+
+    public LocalDateTime getLastUpdate() {
+        return lastUpdate;
     }
 
 }
