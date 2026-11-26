@@ -7,4 +7,5 @@ public abstract class Animal {
      * danger this type of animal faces and how much danger it causes to people.
      */
     public abstract int getRiskScore();
+    public abstract AnimalCategory getCategory();
 }

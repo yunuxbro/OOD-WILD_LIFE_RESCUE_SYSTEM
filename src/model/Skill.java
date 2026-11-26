@@ -1,0 +1,11 @@
+package model;
+
+public enum Skill {
+    CLIMBING,
+    SNAKE_HANDLING,
+    WATER_RESCUE,
+    ANIMAL_TRANSPORT,
+    LARGE_MAMMAL_HANDLING,
+    BIRD_HANDLING,
+    ANIMAL_FIRST_AID
+}
