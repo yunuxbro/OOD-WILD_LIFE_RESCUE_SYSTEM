@@ -17,6 +17,7 @@ public class RescueIncident {
     private int priorityScore;
     private PriorityLevel priorityLevel;
     private IncidentStatus status;
+    private RescueTeam assignedTeam;
     private LocalDateTime lastUpdate;
 
 
@@ -110,6 +111,17 @@ public class RescueIncident {
 
         }
 
+    public void assignTeam(RescueTeam team) {
+        if (team == null) {
+            throw new IllegalArgumentException("Team cannot be null");
+        }
+        if (status != IncidentStatus.PENDING_ASSIGNMENT) {
+            throw new IllegalStateException("Incident " + incidentId + " already has a team");
+        }
+        this.assignedTeam = team;
+        updateStatus(IncidentStatus.ASSIGNED);
+    }
+
 
 
     public String getIncidentId() {
@@ -160,13 +172,18 @@ public class RescueIncident {
         return status;
     }
 
+    public RescueTeam getAssignedTeam() {
+        return assignedTeam;
+    }
+
     public LocalDateTime getLastUpdate() {
         return lastUpdate;
     }
 
     @Override
     public String toString() {
-        return incidentId + " | " + animal.getClass().getSimpleName() + " | " + condition + " | " + location + " | " + priorityLevel + " | " + status;
+        return incidentId + " | " + animal.getClass().getSimpleName() + " | " + condition + " | " + location + " | " + priorityLevel + " | " + status
+                + " | " + (assignedTeam == null ? "None" : assignedTeam.getTeamId());
 
 
 
