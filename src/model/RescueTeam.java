@@ -12,7 +12,6 @@ public class RescueTeam {
     private TeamStatus status;
     private int currentWorkload;
 
-
     public RescueTeam(String teamId,
                       List<String> teamMembers,
                       List<AnimalCategory> animalCategories,
@@ -35,7 +34,6 @@ public class RescueTeam {
         if (equipment == null) {
             throw new IllegalArgumentException("Equipment list cannot be null");
         }
-
         if (maxSimultaneousIncidents < 1) {
             throw new IllegalArgumentException("Max simultaneous incidents must be greater than 0");
         }
@@ -48,6 +46,70 @@ public class RescueTeam {
         this.maxSimultaneousIncidents = maxSimultaneousIncidents;
         this.status = TeamStatus.AVAILABLE;
         this.currentWorkload = 0;
+    }
+
+    public boolean canTakeIncident() {
+        return status != TeamStatus.UNAVAILABLE && currentWorkload < maxSimultaneousIncidents;
+    }
+
+    public void assignIncident() {
+        if (!canTakeIncident()) {
+            throw new IllegalStateException("Team " + teamId + " cannot take another incident");
+        }
+        currentWorkload++;
+        if (currentWorkload == maxSimultaneousIncidents) {
+            status = TeamStatus.ASSIGNED;
+        }
+    }
+
+    public void completeIncident() {
+        if (currentWorkload == 0) {
+            throw new IllegalStateException("Team " + teamId + " has no incidents to complete");
+        }
+        currentWorkload--;
+        if (currentWorkload == 0 && status != TeamStatus.UNAVAILABLE) {
+            status = TeamStatus.AVAILABLE;
+        }
+    }
+
+    /**
+     * Takes the team off duty, so it cannot receive new incidents.
+     */
+    public void markUnavailable() {
+        status = TeamStatus.UNAVAILABLE;
+    }
+
+    /**
+     * Brings the team back on duty. It is Assigned if it is already at its maximum workload.
+     */
+    public void markAvailable() {
+        status = currentWorkload >= maxSimultaneousIncidents ? TeamStatus.ASSIGNED : TeamStatus.AVAILABLE;
+    }
+
+    /**
+     * Puts back a saved workload and status. Used when loading from the CSV file
+     * and when a failed save has to be rolled back (UC04 line 8a).
+     */
+    public void restoreState(int savedWorkload, TeamStatus savedStatus) {
+        if (savedStatus == null) {
+            throw new IllegalArgumentException("Saved status cannot be null");
+        }
+        if (savedWorkload < 0 || savedWorkload > maxSimultaneousIncidents) {
+            throw new IllegalArgumentException("Workload must be between 0 and " + maxSimultaneousIncidents);
+        }
+        this.currentWorkload = savedWorkload;
+        this.status = savedStatus;
+    }
+
+    /**
+     * Workload as a fraction of capacity, e.g. 1 of 4 = 0.25. Used to rank teams (UC03 line 6).
+     */
+    public double getWorkloadRatio() {
+        return (double) currentWorkload / maxSimultaneousIncidents;
+    }
+
+    public int getRemainingCapacity() {
+        return maxSimultaneousIncidents - currentWorkload;
     }
 
     public String getTeamId() {
@@ -80,30 +142,6 @@ public class RescueTeam {
 
     public int getCurrentWorkload() {
         return currentWorkload;
-    }
-
-    public boolean canTakeIncident() {
-        return status != TeamStatus.UNAVAILABLE && currentWorkload < maxSimultaneousIncidents;
-    }
-
-    public void assignIncident() {
-        if (!canTakeIncident()) {
-            throw new IllegalStateException("Team " + teamId + " cannot take another incident");
-        }
-        currentWorkload++;
-        if (currentWorkload == maxSimultaneousIncidents) {
-            status = TeamStatus.ASSIGNED;
-        }
-    }
-
-    public void completeIncident() {
-        if (currentWorkload == 0) {
-            throw new IllegalStateException("Team " + teamId + " has no incidents to complete");
-        }
-        currentWorkload--;
-        if (currentWorkload == 0 && status != TeamStatus.UNAVAILABLE) {
-            status = TeamStatus.AVAILABLE;
-        }
     }
 
     @Override
