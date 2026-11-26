@@ -20,7 +20,6 @@ public class RescueIncident {
     private LocalDateTime lastUpdate;
 
 
-
     public RescueIncident(String incidentId,
                           Animal animal,
                           AnimalCondition condition,
@@ -103,7 +102,7 @@ public class RescueIncident {
             throw new IllegalArgumentException("Priority level must not be null");
         }
         if(score < 0 || score > 10) {
-            throw new IllegalArgumentException("Score must be between 0 and 5");
+            throw new IllegalArgumentException("Score must be between 0 and 10");
         }
         this.priorityScore = score;
         this.priorityLevel = level;
@@ -165,4 +164,12 @@ public class RescueIncident {
         return lastUpdate;
     }
 
+    @Override
+    public String toString() {
+        return incidentId + " | " + animal.getClass().getSimpleName() + " | " + condition + " | " + location + " | " + priorityLevel + " | " + status;
+
+
+
+
+    }
 }
