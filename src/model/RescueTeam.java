@@ -81,4 +81,33 @@ public class RescueTeam {
     public int getCurrentWorkload() {
         return currentWorkload;
     }
+
+    public boolean canTakeIncident() {
+        return status != TeamStatus.UNAVAILABLE && currentWorkload < maxSimultaneousIncidents;
+    }
+
+    public void assignIncident() {
+        if (!canTakeIncident()) {
+            throw new IllegalStateException("Team " + teamId + " cannot take another incident");
+        }
+        currentWorkload++;
+        if (currentWorkload == maxSimultaneousIncidents) {
+            status = TeamStatus.ASSIGNED;
+        }
+    }
+
+    public void completeIncident() {
+        if (currentWorkload == 0) {
+            throw new IllegalStateException("Team " + teamId + " has no incidents to complete");
+        }
+        currentWorkload--;
+        if (currentWorkload == 0 && status != TeamStatus.UNAVAILABLE) {
+            status = TeamStatus.AVAILABLE;
+        }
+    }
+
+    @Override
+    public String toString() {
+        return teamId + " | " + status + " | " + currentWorkload + "/" + maxSimultaneousIncidents;
+    }
 }
