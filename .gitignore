@@ -5,3 +5,6 @@ out/
 # IntelliJ personal settings
 .idea/workspace.xml
 .idea/shelf/
+
+# CSV backups made when invalid rows are skipped
+*.bak
