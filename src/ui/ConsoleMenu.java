@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Console menu for the coordinator, reporter and rescue teams.
+ * Console menu with a role selection: reporter, rescue coordinator or rescue team.
  * It only reads input and prints results; the rules live in IncidentManager and the model classes.
  */
 public class ConsoleMenu {
@@ -38,55 +38,127 @@ public class ConsoleMenu {
         this.input = input;
     }
 
+    /**
+     * Start screen: the user first says who they are, then only sees the options for that role.
+     * The roles and their options are the actors and use cases of the use case diagram.
+     */
     public void run() {
         while (true) {
-            printMenu();
-            int choice = input.readInt("Choose an option: ", 0, 12);
+            printTitle("URBAN WILDLIFE RESCUE COORDINATION SYSTEM");
+            System.out.println("  Who are you?");
+            System.out.println("  1) Reporter             I want to report an animal that needs help");
+            System.out.println("  2) Rescue Coordinator   I manage incidents, teams and reports");
+            System.out.println("  3) Rescue Team          I want to update the progress of my rescues");
+            System.out.println("  0) Exit");
+            System.out.println(LINE);
+            int role = input.readInt("Choose your role: ", 0, 3);
             System.out.println();
-            if (choice == 0) {
-                System.out.println("Goodbye.");
-                return;
+            switch (role) {
+                case 1 -> reporterMenu();
+                case 2 -> coordinatorMenu();
+                case 3 -> teamMenu();
+                default -> {
+                    System.out.println("Goodbye.");
+                    return;
+                }
             }
-            try {
-                handle(choice);
-            } catch (IllegalArgumentException | IllegalStateException e) {
-                // rule broken in the model or manager, e.g. invalid status change
-                System.out.println("ERROR: " + e.getMessage());
-            }
-            System.out.println();
         }
     }
 
-    private void printMenu() {
-        System.out.println(LINE);
-        System.out.println("  URBAN WILDLIFE RESCUE COORDINATION SYSTEM");
-        System.out.println(LINE);
-        System.out.println("  1) Report incident                 7) Assign rescue team");
-        System.out.println("  2) View pending incident queue     8) Update incident status");
-        System.out.println("  3) View all incidents              9) Generate rescue report");
-        System.out.println("  4) Register rescue team           10) Match all pending incidents (parallel)");
-        System.out.println("  5) View rescue teams              11) Process several reports at once (concurrent)");
-        System.out.println("  6) Find suitable teams            12) Change team availability");
-        System.out.println("  0) Exit");
-        System.out.println(LINE);
+    // ------------------------------------------------------------ role menus
+
+    private void reporterMenu() {
+        while (true) {
+            printTitle("REPORTER MENU");
+            System.out.println("  1) Report incident");
+            System.out.println("  0) Change role");
+            System.out.println(LINE);
+            if (input.readInt("Choose an option: ", 0, 1) == 0) {
+                System.out.println();
+                return;
+            }
+            runOption(this::reportIncident);
+        }
     }
 
-    private void handle(int choice) {
+    private void teamMenu() {
+        String teamId = input.readText("Your team ID: ").toUpperCase();
+        if (manager.findTeam(teamId).isEmpty()) {
+            System.out.println("ERROR: No team found with ID " + teamId);
+            System.out.println();
+            return;
+        }
+        while (true) {
+            printTitle("RESCUE TEAM MENU - " + teamId);
+            System.out.println("  1) Update incident status");
+            System.out.println("  0) Change role");
+            System.out.println(LINE);
+            if (input.readInt("Choose an option: ", 0, 1) == 0) {
+                System.out.println();
+                return;
+            }
+            runOption(() -> updateStatus(teamId));
+        }
+    }
+
+    private void coordinatorMenu() {
+        while (true) {
+            printTitle("RESCUE COORDINATOR MENU");
+            System.out.println("  INCIDENTS                          TEAMS");
+            System.out.println("  1) Report incident                 7) Register rescue team");
+            System.out.println("  2) View pending incident queue     8) View rescue teams");
+            System.out.println("  3) View all incidents              9) Change team availability");
+            System.out.println("  4) Find suitable teams");
+            System.out.println("  5) Assign rescue team              REPORTS AND PARALLEL PROCESSING");
+            System.out.println("  6) Update incident status         10) Generate rescue report");
+            System.out.println("                                    11) Match all pending incidents");
+            System.out.println("  0) Change role                    12) Process several reports at once");
+            System.out.println(LINE);
+            int choice = input.readInt("Choose an option: ", 0, 12);
+            if (choice == 0) {
+                System.out.println();
+                return;
+            }
+            runOption(() -> handleCoordinator(choice));
+        }
+    }
+
+    private void handleCoordinator(int choice) {
         switch (choice) {
             case 1 -> reportIncident();
             case 2 -> printIncidents("PENDING INCIDENT QUEUE (most urgent first)", manager.getPendingQueue());
             case 3 -> printIncidents("ALL INCIDENTS", manager.getAllIncidents());
-            case 4 -> registerTeam();
-            case 5 -> printTeams(manager.getTeams());
-            case 6 -> findSuitableTeams();
-            case 7 -> assignTeam();
-            case 8 -> updateStatus();
-            case 9 -> generateReport();
-            case 10 -> matchAllInParallel();
-            case 11 -> processConcurrentReports();
-            case 12 -> changeAvailability();
+            case 4 -> findSuitableTeams();
+            case 5 -> assignTeam();
+            case 6 -> updateStatus(null);
+            case 7 -> registerTeam();
+            case 8 -> printTeams(manager.getTeams());
+            case 9 -> changeAvailability();
+            case 10 -> generateReport();
+            case 11 -> matchAllInParallel();
+            case 12 -> processConcurrentReports();
             default -> System.out.println("Unknown option.");
         }
+    }
+
+    /**
+     * Runs one menu option. If a rule is broken (e.g. an invalid status change),
+     * the message is shown and the user goes back to the menu.
+     */
+    private void runOption(Runnable option) {
+        System.out.println();
+        try {
+            option.run();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+        System.out.println();
+    }
+
+    private void printTitle(String title) {
+        System.out.println(LINE);
+        System.out.println("  " + title);
+        System.out.println(LINE);
     }
 
     // ------------------------------------------------------------------ UC01
@@ -220,7 +292,8 @@ public class ConsoleMenu {
             List<RescueTeam> teams = entry.getValue();
             System.out.printf("  %-8s %-8s %-9s -> %s%n", incident.getIncidentId(),
                     incident.getAnimal().getTypeName(), incident.getPriorityLevel(),
-                    teams.isEmpty() ? "No suitable team available (stays pending)" : teamIds(teams));
+                    teams.isEmpty() ? "No suitable team available (stays pending)"
+                            : String.join(", ", teams.stream().map(RescueTeam::getTeamId).toList()));
         }
     }
 
@@ -242,7 +315,7 @@ public class ConsoleMenu {
         System.out.println("Assign " + teamId.toUpperCase() + " to " + incident.getIncidentId()
                 + " (" + incident.getAnimal().getTypeName() + ", " + incident.getLocation() + ")?");
         if (!input.readYesNo("Confirm assignment")) {
-            System.out.println("Assignment cancelled. No data was changed."); // UC04 line 5a
+            System.out.println("Assignment cancelled. No data was changed."); // UC04 line 3a
             return;
         }
         try {
@@ -258,11 +331,11 @@ public class ConsoleMenu {
 
     // ------------------------------------------------------------------ UC05
 
-    private void updateStatus() {
+    /**
+     * @param actingTeamId the team doing the update, or null when the coordinator does it
+     */
+    private void updateStatus(String actingTeamId) {
         System.out.println("--- UPDATE INCIDENT STATUS ---");
-        boolean asTeam = input.readYesNo("Are you a rescue team (N = coordinator)?");
-        String actingTeamId = asTeam ? input.readText("Your team ID: ") : null;
-
         List<RescueIncident> open = manager.getAllIncidents().stream()
                 .filter(RescueIncident::isActive)
                 .filter(i -> actingTeamId == null
@@ -278,14 +351,14 @@ public class ConsoleMenu {
             System.out.println("ERROR: No incident found with ID " + incidentId);
             return;
         }
-        if (actingTeamId != null && (incident.getAssignedTeam() == null
-                || !incident.getAssignedTeam().getTeamId().equalsIgnoreCase(actingTeamId))) {
-            System.out.println("ACCESS DENIED: incident " + incident.getIncidentId()
-                    + " is not assigned to team " + actingTeamId.toUpperCase()); // UC05 line 1a
+        if (!open.contains(incident)) {
+            // UC05 line 4a: another team's incident, or one that is pending or completed
+            System.out.println("ACCESS DENIED: only the incidents in the list above can be updated.");
             return;
         }
-        System.out.println("Current status: " + incident.getStatus()
-                + "   Allowed next status: " + nextStatus(incident.getStatus()));
+        IncidentStatus next = incident.getStatus() == IncidentStatus.ASSIGNED
+                ? IncidentStatus.IN_PROGRESS : IncidentStatus.COMPLETED;
+        System.out.println("Current status: " + incident.getStatus() + "   Allowed next status: " + next);
         IncidentStatus newStatus = input.readEnum("New status: ", IncidentStatus.class);
         try {
             manager.updateIncidentStatus(incidentId, newStatus, actingTeamId);
@@ -296,15 +369,6 @@ public class ConsoleMenu {
         } catch (IOException e) {
             System.out.println("SAVE ERROR: " + e.getMessage() + ". The previous status was restored.");
         }
-    }
-
-    private String nextStatus(IncidentStatus status) {
-        return switch (status) {
-            case PENDING_ASSIGNMENT -> "ASSIGNED (use option 7)";
-            case ASSIGNED -> "IN_PROGRESS";
-            case IN_PROGRESS -> "COMPLETED";
-            case COMPLETED -> "none (already completed)";
-        };
     }
 
     // ------------------------------------------------------------------ UC06
@@ -405,16 +469,5 @@ public class ConsoleMenu {
             System.out.println("         Skills    : " + t.getRescueSkills());
             System.out.println("         Equipment : " + t.getEquipment());
         }
-    }
-
-    private String teamIds(List<RescueTeam> teams) {
-        StringBuilder sb = new StringBuilder();
-        for (RescueTeam team : teams) {
-            if (!sb.isEmpty()) {
-                sb.append(", ");
-            }
-            sb.append(team.getTeamId());
-        }
-        return sb.toString();
     }
 }
