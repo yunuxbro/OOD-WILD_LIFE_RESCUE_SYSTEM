@@ -75,9 +75,8 @@ public class IncidentManager {
             }
         }
 
-        List<IncidentRecord> incidentRecords = fileManager.loadIncidents(warnings);
         List<IncidentRecord> accepted = new ArrayList<>();
-        for (IncidentRecord record : incidentRecords) {
+        for (IncidentRecord record : fileManager.loadIncidents(warnings)) {
             try {
                 addLoadedIncident(record.incident());
                 accepted.add(record);
@@ -85,12 +84,7 @@ public class IncidentManager {
                 warnings.add(e.getMessage() + " - row skipped");
             }
         }
-
-        List<RescueIncident> loaded = new ArrayList<>();
-        for (IncidentRecord record : accepted) {
-            loaded.add(record.incident());
-        }
-        priorityCalculator.assessAllConcurrently(loaded);
+        priorityCalculator.assessAllConcurrently(getAllIncidents());
 
         for (IncidentRecord record : accepted) {
             restoreIncident(record, warnings);
@@ -196,7 +190,7 @@ public class IncidentManager {
 
     /**
      * Gives the next free ID such as INC-004. The counter is atomic, so two threads
-     * never get the same number (UC01 line 2a). Taken IDs are skipped (UC01 line 4a).
+     * never get the same number (UC01 line 1a). Taken IDs are skipped (UC01 line 4a).
      */
     String generateIncidentId() {
         String id;
@@ -207,7 +201,7 @@ public class IncidentManager {
     }
 
     /**
-     * Processes several incoming reports at the same time, each in its own thread (UC01 line 2a).
+     * Processes several incoming reports at the same time, each in its own thread (UC01 line 1a).
      * Returns one result line per report.
      */
     public List<String> reportIncidentsConcurrently(List<IncidentRequest> requests) {
@@ -256,7 +250,7 @@ public class IncidentManager {
         }
         String id = team.getTeamId();
         if (teams.putIfAbsent(key(id), team) != null) {
-            throw new DuplicateTeamException("Team ID " + id + " already exists"); // UC02 line 5a
+            throw new DuplicateTeamException("Team ID " + id + " already exists"); // UC02 line 4a
         }
         try {
             fileManager.appendTeam(team);
@@ -298,7 +292,7 @@ public class IncidentManager {
     }
 
     /**
-     * Match Incidents in Parallel (UC03 line 3a) for every pending incident.
+     * Match Incidents in Parallel (UC03 line 1a) for every pending incident.
      */
     public Map<RescueIncident, List<RescueTeam>> matchAllPendingInParallel() {
         return teamMatcher.findSuitableTeamsInParallel(getPendingQueue(), getTeams());
@@ -316,7 +310,7 @@ public class IncidentManager {
         if (incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
             throw new TeamAssignmentException("Incident " + incidentId + " is already " + incident.getStatus());
         }
-        teamMatcher.checkEligibility(team, incident); // UC04 lines 3a and 3b
+        teamMatcher.checkEligibility(team, incident); // UC04 line 5a
 
         IncidentStatus previousStatus = incident.getStatus();
         LocalDateTime previousUpdate = incident.getLastUpdate();
@@ -338,7 +332,7 @@ public class IncidentManager {
 
     /**
      * Update Incident Status (UC05). When actingTeamId is given, only that team's incidents
-     * can be updated (line 1a). Completing an incident releases the team workload (line 6).
+     * can be updated (line 4a). Completing an incident releases the team workload (line 7).
      */
     public synchronized void updateIncidentStatus(String incidentId, IncidentStatus newStatus, String actingTeamId)
             throws IOException {
@@ -349,22 +343,25 @@ public class IncidentManager {
                     + " is not assigned to team " + actingTeamId);
         }
 
+        if (team == null) {
+            // only assignTeam may change a pending incident, so it can never be Assigned without a team
+            throw new IllegalStateException("Incident " + incidentId + " has no team yet. Assign a team first");
+        }
+
         IncidentStatus previousStatus = incident.getStatus();
         LocalDateTime previousUpdate = incident.getLastUpdate();
-        int previousWorkload = team == null ? 0 : team.getCurrentWorkload();
-        TeamStatus previousTeamStatus = team == null ? null : team.getStatus();
+        int previousWorkload = team.getCurrentWorkload();
+        TeamStatus previousTeamStatus = team.getStatus();
 
-        incident.updateStatus(newStatus); // throws if the change is not allowed (line 4a)
+        incident.updateStatus(newStatus); // throws if the change is not allowed (line 6a)
         if (newStatus == IncidentStatus.COMPLETED) {
             team.completeIncident(); // Release Team Workload
         }
         try {
             saveAll();
         } catch (IOException e) {
-            incident.restoreState(previousStatus, team, previousUpdate); // UC05 line 7a
-            if (team != null) {
-                team.restoreState(previousWorkload, previousTeamStatus);
-            }
+            incident.restoreState(previousStatus, team, previousUpdate); // UC05 line 8a
+            team.restoreState(previousWorkload, previousTeamStatus);
             throw e;
         }
     }

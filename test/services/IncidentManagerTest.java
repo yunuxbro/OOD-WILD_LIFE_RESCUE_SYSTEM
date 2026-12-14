@@ -204,4 +204,14 @@ class IncidentManagerTest {
 
         assertEquals("INC-002", manager.getPendingQueue().get(0).getIncidentId());
     }
+
+    @Test
+    @DisplayName("TC51 A pending incident cannot be set to Assigned without a team")
+    void pendingIncidentNeedsTeam() throws Exception {
+        RescueIncident incident = manager.reportIncident(TestData.birdRequest());
+
+        assertThrows(IllegalStateException.class,
+                () -> manager.updateIncidentStatus(incident.getIncidentId(), IncidentStatus.ASSIGNED, null));
+        assertEquals(IncidentStatus.PENDING_ASSIGNMENT, incident.getStatus());
+    }
 }
