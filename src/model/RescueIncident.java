@@ -70,7 +70,7 @@ public class RescueIncident {
 
     /**
      * Moves the incident to the next stage. Only the order
-     * Pending Assignment -> Assigned -> In Progress -> Completed is allowed (UC05 line 4a).
+     * Pending Assignment -> Assigned -> In Progress -> Completed is allowed (UC05 line 6a).
      */
     public void updateStatus(IncidentStatus newStatus) {
         if (newStatus == null) {
@@ -114,7 +114,7 @@ public class RescueIncident {
 
     /**
      * Puts back a saved state. Used when loading from the CSV file and when a failed
-     * save has to be rolled back (UC04 line 8a, UC05 line 7a).
+     * save has to be rolled back (UC04 line 8a, UC05 line 8a).
      */
     public void restoreState(IncidentStatus savedStatus, RescueTeam savedTeam, LocalDateTime savedUpdate) {
         if (savedStatus == null || savedUpdate == null) {

@@ -26,7 +26,7 @@ public class TeamMatcher {
     private static final int THREAD_COUNT = 4;
 
     /**
-     * Check Team Eligibility (UC03 line 5, UC04 line 3).
+     * Check Team Eligibility (UC03 line 5, UC04 line 5).
      * Throws an exception that explains why the team cannot take the incident.
      */
     public void checkEligibility(RescueTeam team, RescueIncident incident) throws TeamAssignmentException {
@@ -84,7 +84,7 @@ public class TeamMatcher {
     }
 
     /**
-     * Match Incidents in Parallel (UC03 line 3a): searches for each incident in a separate thread.
+     * Match Incidents in Parallel (UC03 line 1a): searches for each incident in a separate thread.
      * The teams are only read here, never changed, so the threads can share them safely.
      */
     public Map<RescueIncident, List<RescueTeam>> findSuitableTeamsInParallel(List<RescueIncident> incidents,
