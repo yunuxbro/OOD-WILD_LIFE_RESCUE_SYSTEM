@@ -1,0 +1,20 @@
+generatedAt,2026-12-01T08:44:16
+filter,status = IN_PROGRESS and priority = CRITICAL
+section,incidentId,animalType,condition,location,priorityScore,priorityLevel,status,assignedTeam,lastUpdate
+Active,INC-005,Reptile,INJURED,"Kotte marsh",8,CRITICAL,IN_PROGRESS,T03,2026-11-24T16:20
+
+summary,total,1
+summary,completed,0
+summary,active,1
+summary,pending,0
+priority,CRITICAL,1
+priority,HIGH,0
+priority,MEDIUM,0
+priority,LOW,0
+
+teamId,status,currentWorkload,maxSimultaneousIncidents
+T01,AVAILABLE,0,3
+T02,AVAILABLE,1,2
+T03,AVAILABLE,1,2
+T04,AVAILABLE,0,1
+T05,UNAVAILABLE,0,1
