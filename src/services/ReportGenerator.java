@@ -28,7 +28,7 @@ public class ReportGenerator {
     private final LocalDateTime generatedAt;
 
     /**
-     * @param statusFilter   only include this status, or null for all (Filter Report, UC06 line 5a)
+     * @param statusFilter   only include this status, or null for all (Filter Report, UC06 line 1a)
      * @param priorityFilter only include this priority, or null for all
      */
     public ReportGenerator(List<RescueIncident> incidents, List<RescueTeam> teams,
@@ -58,20 +58,8 @@ public class ReportGenerator {
         }
     }
 
-    public int getTotal() {
+    private int getTotal() {
         return completed.size() + active.size() + pending.size();
-    }
-
-    public int getCompletedCount() {
-        return completed.size();
-    }
-
-    public int getActiveCount() {
-        return active.size();
-    }
-
-    public int getPendingCount() {
-        return pending.size();
     }
 
     /**

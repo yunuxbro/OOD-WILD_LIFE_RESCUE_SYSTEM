@@ -67,34 +67,30 @@ public class InputHelper {
      * Shows the enum values as a numbered list and accepts either the number or the name.
      */
     public <E extends Enum<E>> E readEnum(String prompt, Class<E> type) {
-        E[] values = type.getEnumConstants();
-        printOptions(values);
-        while (true) {
-            String value = readLine(prompt);
-            E choice = parseEnum(type, value);
-            if (choice != null) {
-                return choice;
-            }
-            System.out.println("  Invalid choice. Enter a number from 1 to " + values.length + ".");
-        }
+        return chooseEnum(prompt, type, false);
     }
 
     /**
      * Like readEnum, but an empty answer means "no choice" and returns null.
      */
     public <E extends Enum<E>> E readOptionalEnum(String prompt, Class<E> type) {
+        return chooseEnum(prompt, type, true);
+    }
+
+    private <E extends Enum<E>> E chooseEnum(String prompt, Class<E> type, boolean allowEmpty) {
         E[] values = type.getEnumConstants();
         printOptions(values);
         while (true) {
             String value = readLine(prompt);
-            if (value.isEmpty()) {
+            if (allowEmpty && value.isEmpty()) {
                 return null;
             }
             E choice = parseEnum(type, value);
             if (choice != null) {
                 return choice;
             }
-            System.out.println("  Invalid choice. Enter a number from 1 to " + values.length + ", or leave empty.");
+            System.out.println("  Invalid choice. Enter a number from 1 to " + values.length
+                    + (allowEmpty ? ", or leave empty." : "."));
         }
     }
 
